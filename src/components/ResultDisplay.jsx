@@ -1,20 +1,16 @@
-import React, { useState } from 'react';
-import { Copy, Volume2, Check } from 'lucide-react';
+import React from 'react';
+import { Copy, Volume2 } from 'lucide-react';
 
-const ResultDisplay = ({ text, language, variant }) => {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
+const ResultDisplay = ({ text, language }) => {
+  const copyToClipboard = async () => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       console.error('Failed to copy text:', err);
     }
   };
 
-  const handleSpeak = () => {
+  const speakText = () => {
     if ('speechSynthesis' in window && text) {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = language;
@@ -22,41 +18,35 @@ const ResultDisplay = ({ text, language, variant }) => {
     }
   };
 
-  if (!text) {
-    return (
-      <div className="h-32 border-2 border-dashed border-gray-200 rounded-md flex items-center justify-center">
-        <p className="text-text-secondary">Translation will appear here</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-3">
-      <div className="p-4 bg-gray-50 border border-gray-200 rounded-md min-h-[120px] flex items-start">
-        <p className="text-text-primary leading-relaxed">{text}</p>
+    <div className="relative">
+      <div className="w-full h-32 p-4 border border-gray-300 rounded-md bg-gray-50 text-text-primary overflow-y-auto">
+        {text || (
+          <span className="text-text-secondary italic">
+            Translation will appear here...
+          </span>
+        )}
       </div>
       
-      <div className="flex items-center space-x-2">
-        <button
-          onClick={handleCopy}
-          className="flex items-center space-x-1 px-3 py-1 text-sm text-text-secondary hover:text-text-primary transition-colors"
-        >
-          {copied ? (
-            <Check className="w-4 h-4 text-accent" />
-          ) : (
-            <Copy className="w-4 h-4" />
-          )}
-          <span>{copied ? 'Copied!' : 'Copy'}</span>
-        </button>
-        
-        <button
-          onClick={handleSpeak}
-          className="flex items-center space-x-1 px-3 py-1 text-sm text-text-secondary hover:text-text-primary transition-colors"
-        >
-          <Volume2 className="w-4 h-4" />
-          <span>Speak</span>
-        </button>
-      </div>
+      {text && (
+        <div className="absolute bottom-3 right-3 flex space-x-2">
+          <button
+            onClick={copyToClipboard}
+            className="p-1 rounded-full hover:bg-gray-200 transition-colors"
+            aria-label="Copy translation"
+          >
+            <Copy size={16} className="text-text-secondary" />
+          </button>
+          
+          <button
+            onClick={speakText}
+            className="p-1 rounded-full hover:bg-gray-200 transition-colors"
+            aria-label="Speak translation"
+          >
+            <Volume2 size={16} className="text-text-secondary" />
+          </button>
+        </div>
+      )}
     </div>
   );
 };

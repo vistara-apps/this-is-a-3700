@@ -2,37 +2,40 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-bg: hsl(210, 15%, 95%);
+  --color-accent: hsl(130, 70%, 45%);
+  --color-primary: hsl(210, 90%, 50%);
+  --color-surface: hsl(0, 0%, 100%);
+  --color-text-primary: hsl(210, 15%, 20%);
+  --color-text-secondary: hsl(210, 15%, 40%);
+}
+
 @layer base {
-  * {
-    border-color: theme('colors.gray.200');
-  }
-  
-  html {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  }
-  
   body {
-    color: theme('colors.text-primary');
-    background-color: theme('colors.background');
-    line-height: 1.5;
+    font-family: system-ui, -apple-system, sans-serif;
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
   }
 }
 
 @layer components {
-  .container {
-    @apply max-w-4xl px-6 mx-auto;
-  }
-  
   .btn-primary {
-    @apply bg-primary text-white px-4 py-2 rounded-md font-medium hover:bg-primary/90 transition-colors;
+    @apply bg-primary text-white px-6 py-3 rounded-md font-semibold;
+    @apply hover:opacity-90 transition-all duration-150;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2;
   }
   
   .btn-secondary {
-    @apply bg-gray-100 text-text-primary px-4 py-2 rounded-md font-medium hover:bg-gray-200 transition-colors;
+    @apply bg-surface text-text-primary border border-gray-300 px-6 py-3 rounded-md font-semibold;
+    @apply hover:bg-gray-50 transition-all duration-150;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2;
   }
   
   .btn-outline {
-    @apply border border-gray-300 text-text-primary px-4 py-2 rounded-md font-medium hover:bg-gray-50 transition-colors;
+    @apply border border-primary text-primary px-6 py-3 rounded-md font-semibold;
+    @apply hover:bg-primary hover:text-white transition-all duration-150;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2;
   }
   
   .card {

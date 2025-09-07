@@ -1,27 +1,17 @@
 import React from 'react';
 
-const PhrasebookCategory = ({ category, isSelected, onClick, variant }) => {
-  const categoryNames = {
-    greetings: 'Greetings',
-    travel: 'Travel',
-    food: 'Food & Dining',
-    emergency: 'Emergency',
-    shopping: 'Shopping',
-    directions: 'Directions',
-    accommodation: 'Accommodation',
-    numbers: 'Numbers'
-  };
-
+const PhrasebookCategory = ({ category, isSelected, onClick }) => {
   return (
     <button
       onClick={onClick}
-      className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+      className={`p-3 rounded-lg border transition-all text-center ${
         isSelected
-          ? 'bg-primary text-white'
-          : 'text-text-secondary hover:text-text-primary hover:bg-gray-100'
+          ? 'border-primary bg-primary text-white'
+          : 'border-gray-300 bg-surface text-text-primary hover:border-primary hover:bg-blue-50'
       }`}
     >
-      {categoryNames[category] || category}
+      <div className="text-2xl mb-1">{category.icon}</div>
+      <div className="text-xs font-medium">{category.name}</div>
     </button>
   );
 };

@@ -1,7 +1,13 @@
 import React from 'react';
-import { Send } from 'lucide-react';
+import { Mic, X } from 'lucide-react';
 
-const TranslationInput = ({ value, onChange, onTranslate, placeholder, variant }) => {
+const TranslationInput = ({
+  value,
+  onChange,
+  onTranslate,
+  placeholder,
+  variant = 'primary'
+}) => {
   const handleKeyPress = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -9,34 +15,44 @@ const TranslationInput = ({ value, onChange, onTranslate, placeholder, variant }
     }
   };
 
-  const inputClasses = variant === 'secondary' 
-    ? 'border-gray-200 focus:border-accent focus:ring-accent/20'
-    : 'border-gray-300 focus:border-primary focus:ring-primary/20';
+  const clearText = () => {
+    onChange('');
+  };
 
   return (
-    <div className="space-y-3">
-      <div className="relative">
-        <textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyPress={handleKeyPress}
-          placeholder={placeholder}
-          className={`w-full p-4 border ${inputClasses} rounded-md focus:ring-2 resize-none transition-colors`}
-          rows={4}
-        />
-        <div className="flex justify-between items-center mt-2">
-          <span className="text-sm text-text-secondary">
-            {value.length}/500
-          </span>
+    <div className="relative">
+      <textarea
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyPress={handleKeyPress}
+        placeholder={placeholder}
+        className={`w-full h-32 p-4 border border-gray-300 rounded-md resize-none bg-surface text-text-primary focus:ring-2 focus:ring-primary focus:border-primary ${
+          variant === 'primary' ? 'font-medium' : ''
+        }`}
+        rows={4}
+      />
+      
+      <div className="absolute bottom-3 right-3 flex space-x-2">
+        {value && (
           <button
-            onClick={onTranslate}
-            disabled={!value.trim()}
-            className="flex items-center space-x-2 btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={clearText}
+            className="p-1 rounded-full hover:bg-gray-100 transition-colors"
+            aria-label="Clear text"
           >
-            <Send className="w-4 h-4" />
-            <span>Translate</span>
+            <X size={16} className="text-text-secondary" />
           </button>
-        </div>
+        )}
+        
+        <button
+          className="p-1 rounded-full hover:bg-gray-100 transition-colors"
+          aria-label="Voice input"
+        >
+          <Mic size={16} className="text-text-secondary" />
+        </button>
+      </div>
+      
+      <div className="absolute bottom-1 left-4 text-xs text-text-secondary">
+        {value.length}/500
       </div>
     </div>
   );

@@ -1,108 +1,90 @@
-import React, { useState } from 'react';
-import { Download, Check, Lock, Star } from 'lucide-react';
-import { usePaymentContext } from '../hooks/usePaymentContext';
+import React from 'react';
+import { Download, Lock, CheckCircle, Loader } from 'lucide-react';
+import { getLanguageDisplayName } from '../services/languageService';
 
-const LanguagePackCard = ({ pack, isPurchased, onPurchase, variant }) => {
-  const [isDownloading, setIsDownloading] = useState(false);
-  const [isDownloaded, setIsDownloaded] = useState(isPurchased || !pack.isPremium);
-  const { createSession } = usePaymentContext();
-
-  const handleDownload = async () => {
-    if (pack.isPremium && !isPurchased) {
-      // Handle purchase
-      try {
-        await createSession();
-        onPurchase(pack.packId);
-        setIsDownloaded(true);
-      } catch (error) {
-        console.error('Purchase failed:', error);
-      }
-      return;
-    }
-
-    // Simulate download
-    setIsDownloading(true);
-    setTimeout(() => {
-      setIsDownloading(false);
-      setIsDownloaded(true);
-    }, 2000);
-  };
-
-  const getCardStyles = () => {
+const LanguagePackCard = ({
+  pack,
+  variant = 'available',
+  onDownload,
+  onPurchase,
+  isLoading
+}) => {
+  const getIcon = () => {
     switch (variant) {
       case 'purchased':
-        return 'border-accent bg-accent/5';
+        return <CheckCircle size={20} className="text-accent" />;
       case 'locked':
-        return 'border-gray-200 bg-gray-50';
+        return <Lock size={20} className="text-text-secondary" />;
       default:
-        return 'border-gray-200 bg-surface hover:shadow-lg';
+        return <Download size={20} className="text-primary" />;
     }
   };
 
-  const getButtonContent = () => {
-    if (isDownloading) {
-      return (
-        <div className="flex items-center space-x-2">
-          <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
-          <span>Downloading...</span>
-        </div>
-      );
+  const getButtonText = () => {
+    if (isLoading) return 'Processing...';
+    switch (variant) {
+      case 'purchased':
+        return 'Downloaded';
+      case 'locked':
+        return `Purchase $${pack.price}`;
+      default:
+        return 'Download';
     }
-
-    if (isDownloaded) {
-      return (
-        <div className="flex items-center space-x-2 text-accent">
-          <Check className="w-4 h-4" />
-          <span>Downloaded</span>
-        </div>
-      );
-    }
-
-    if (pack.isPremium && !isPurchased) {
-      return (
-        <div className="flex items-center space-x-2">
-          <Lock className="w-4 h-4" />
-          <span>Purchase ${pack.price}</span>
-        </div>
-      );
-    }
-
-    return (
-      <div className="flex items-center space-x-2">
-        <Download className="w-4 h-4" />
-        <span>Download</span>
-      </div>
-    );
   };
+
+  const getButtonAction = () => {
+    switch (variant) {
+      case 'locked':
+        return onPurchase;
+      case 'available':
+        return onDownload;
+      default:
+        return null;
+    }
+  };
+
+  const isDisabled = variant === 'purchased' || isLoading;
 
   return (
-    <div className={`card transition-all duration-250 ${getCardStyles()}`}>
+    <div className={`p-4 rounded-lg border transition-all ${
+      variant === 'purchased' 
+        ? 'border-accent bg-green-50' 
+        : variant === 'locked'
+        ? 'border-gray-300 bg-gray-50'
+        : 'border-primary bg-blue-50 hover:shadow-md'
+    }`}>
       <div className="flex items-start justify-between mb-3">
         <div>
-          <h3 className="font-semibold text-text-primary flex items-center space-x-2">
-            <span>{pack.languageName}</span>
-            {pack.isPremium && <Star className="w-4 h-4 text-accent" />}
-          </h3>
-          <p className="text-sm text-text-secondary">{pack.isoCode.toUpperCase()}</p>
+          <h4 className="font-semibold text-text-primary">
+            {getLanguageDisplayName(pack.isoCode)}
+          </h4>
+          <p className="text-sm text-text-secondary">
+            {pack.sizeInMB} MB
+          </p>
         </div>
-        <span className="text-xs text-text-secondary bg-gray-100 px-2 py-1 rounded">
-          {pack.sizeInMB}MB
-        </span>
+        {getIcon()}
       </div>
 
       <button
-        onClick={handleDownload}
-        disabled={isDownloading || isDownloaded}
+        onClick={getButtonAction()}
+        disabled={isDisabled}
         className={`w-full py-2 px-4 rounded-md font-medium transition-colors ${
-          isDownloaded 
-            ? 'bg-accent/10 text-accent cursor-default'
-            : pack.isPremium && !isPurchased
-            ? 'btn-primary'
-            : 'btn-outline hover:bg-primary hover:text-white'
-        } disabled:opacity-50`}
+          isDisabled
+            ? 'bg-gray-200 text-text-secondary cursor-not-allowed'
+            : variant === 'locked'
+            ? 'btn-outline'
+            : 'btn-primary'
+        }`}
       >
-        {getButtonContent()}
+        {isLoading && <Loader size={16} className="animate-spin inline mr-2" />}
+        {getButtonText()}
       </button>
+
+      {variant === 'locked' && (
+        <p className="text-xs text-text-secondary mt-2 text-center">
+          Premium language pack
+        </p>
+      )}
     </div>
   );
 };

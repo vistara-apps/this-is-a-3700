@@ -1,86 +1,71 @@
 import React, { useState } from 'react';
 import PhrasebookCategory from './PhrasebookCategory';
 import PhrasebookItem from './PhrasebookItem';
-import { phrasebookData } from '../utils/phrasebookData';
-import { Search } from 'lucide-react';
+import { getPhrasebookData } from '../services/phrasebookService';
 
 const Phrasebook = () => {
   const [selectedCategory, setSelectedCategory] = useState('greetings');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedLanguage, setSelectedLanguage] = useState('es');
 
-  const categories = Object.keys(phrasebookData);
-  const currentPhrases = phrasebookData[selectedCategory] || [];
+  const categories = [
+    { id: 'greetings', name: 'Greetings', icon: '👋' },
+    { id: 'food', name: 'Food & Dining', icon: '🍽️' },
+    { id: 'directions', name: 'Directions', icon: '🗺️' },
+    { id: 'shopping', name: 'Shopping', icon: '🛍️' },
+    { id: 'emergency', name: 'Emergency', icon: '🚨' },
+    { id: 'hotel', name: 'Hotel', icon: '🏨' },
+  ];
 
-  const filteredPhrases = currentPhrases.filter(phrase =>
-    phrase.english.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    phrase.translation.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const phrases = getPhrasebookData(selectedCategory, selectedLanguage);
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <div className="text-center">
-        <h1 className="text-4xl font-bold text-text-primary mb-2">
+        <h2 className="text-4xl font-bold text-text-primary mb-2">
           Essential Phrases
-        </h1>
+        </h2>
         <p className="text-text-secondary">
-          Common phrases and expressions for travelers
+          Common phrases for travelers and everyday situations
         </p>
       </div>
 
-      {/* Search */}
-      <div className="relative max-w-md mx-auto">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-text-secondary" />
-        <input
-          type="text"
-          placeholder="Search phrases..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary focus:border-transparent"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Categories Sidebar */}
-        <div className="lg:col-span-1">
-          <h2 className="text-lg font-semibold text-text-primary mb-4">Categories</h2>
-          <div className="space-y-2">
-            {categories.map(category => (
-              <PhrasebookCategory
-                key={category}
-                category={category}
-                isSelected={selectedCategory === category}
-                onClick={() => setSelectedCategory(category)}
-                variant="default"
-              />
-            ))}
-          </div>
+      <div className="card">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
+          <h3 className="text-lg font-semibold text-text-primary mb-4 sm:mb-0">
+            Select Language
+          </h3>
+          <select
+            value={selectedLanguage}
+            onChange={(e) => setSelectedLanguage(e.target.value)}
+            className="p-2 border border-gray-300 rounded-md bg-surface text-text-primary focus:ring-2 focus:ring-primary focus:border-primary"
+          >
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="it">Italian</option>
+            <option value="pt">Portuguese</option>
+          </select>
         </div>
 
-        {/* Phrases List */}
-        <div className="lg:col-span-3">
-          <div className="space-y-3">
-            <h2 className="text-lg font-semibold text-text-primary capitalize">
-              {selectedCategory.replace(/([A-Z])/g, ' $1')}
-            </h2>
-            
-            {filteredPhrases.length > 0 ? (
-              <div className="space-y-2">
-                {filteredPhrases.map((phrase, index) => (
-                  <PhrasebookItem
-                    key={index}
-                    phrase={phrase}
-                    variant="default"
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <p className="text-text-secondary">
-                  {searchTerm ? 'No phrases found matching your search.' : 'No phrases available in this category.'}
-                </p>
-              </div>
-            )}
-          </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+          {categories.map((category) => (
+            <PhrasebookCategory
+              key={category.id}
+              category={category}
+              isSelected={selectedCategory === category.id}
+              onClick={() => setSelectedCategory(category.id)}
+            />
+          ))}
+        </div>
+
+        <div className="space-y-3">
+          {phrases.map((phrase, index) => (
+            <PhrasebookItem
+              key={index}
+              phrase={phrase}
+              language={selectedLanguage}
+            />
+          ))}
         </div>
       </div>
     </div>

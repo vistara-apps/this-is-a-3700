@@ -1,48 +1,57 @@
 import React from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ArrowLeftRight } from 'lucide-react';
+import { getLanguageDisplayName } from '../services/languageService';
 
-const LanguageSelector = ({ value, onChange, languages, variant, label }) => {
-  const selectedLanguage = languages.find(lang => lang.isoCode === value);
-
-  if (variant === 'mobile') {
-    return (
-      <div className="w-full">
-        <label className="block text-sm font-medium text-text-secondary mb-1">
-          {label}
+const LanguageSelector = ({
+  sourceLanguage,
+  targetLanguage,
+  onSourceChange,
+  onTargetChange,
+  onSwap,
+  availableLanguages
+}) => {
+  return (
+    <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+      <div className="flex-1 w-full">
+        <label className="block text-sm font-medium text-text-secondary mb-2">
+          From
         </label>
         <select
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-primary focus:border-transparent"
+          value={sourceLanguage}
+          onChange={(e) => onSourceChange(e.target.value)}
+          className="w-full p-3 border border-gray-300 rounded-md bg-surface text-text-primary focus:ring-2 focus:ring-primary focus:border-primary"
         >
-          {languages.map((lang) => (
+          {availableLanguages.map((lang) => (
             <option key={lang.isoCode} value={lang.isoCode}>
-              {lang.languageName}
+              {getLanguageDisplayName(lang.isoCode)}
             </option>
           ))}
         </select>
       </div>
-    );
-  }
 
-  return (
-    <div className="relative">
-      <label className="block text-sm font-medium text-text-secondary mb-2">
-        {label}
-      </label>
-      <div className="relative">
+      <button
+        onClick={onSwap}
+        className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors mt-6 sm:mt-0"
+        aria-label="Swap languages"
+      >
+        <ArrowLeftRight size={20} className="text-text-secondary" />
+      </button>
+
+      <div className="flex-1 w-full">
+        <label className="block text-sm font-medium text-text-secondary mb-2">
+          To
+        </label>
         <select
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="appearance-none bg-surface border border-gray-300 rounded-md px-4 py-2 pr-8 text-text-primary focus:ring-2 focus:ring-primary focus:border-transparent min-w-[140px]"
+          value={targetLanguage}
+          onChange={(e) => onTargetChange(e.target.value)}
+          className="w-full p-3 border border-gray-300 rounded-md bg-surface text-text-primary focus:ring-2 focus:ring-primary focus:border-primary"
         >
-          {languages.map((lang) => (
+          {availableLanguages.map((lang) => (
             <option key={lang.isoCode} value={lang.isoCode}>
-              {lang.languageName}
+              {getLanguageDisplayName(lang.isoCode)}
             </option>
           ))}
         </select>
-        <ChevronDown className="absolute right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-text-secondary pointer-events-none" />
       </div>
     </div>
   );

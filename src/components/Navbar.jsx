@@ -1,68 +1,66 @@
 import React from 'react';
-import { Languages, Globe, Book } from 'lucide-react';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
+import { Languages, Book, Settings } from 'lucide-react';
 
-const Navbar = ({ currentView, onViewChange }) => {
+const Navbar = ({ activeTab, setActiveTab }) => {
   const navItems = [
-    { id: 'translate', label: 'Translate', icon: Globe },
-    { id: 'languages', label: 'Languages', icon: Languages },
+    { id: 'translate', label: 'Translate', icon: Languages },
     { id: 'phrasebook', label: 'Phrasebook', icon: Book },
+    { id: 'languages', label: 'Languages', icon: Settings },
   ];
 
   return (
-    <nav className="bg-surface border-b border-gray-200 sticky top-0 z-50">
-      <div className="container">
+    <nav className="bg-surface shadow-card sticky top-0 z-50">
+      <div className="max-w-4xl mx-auto px-6">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center space-x-8">
-            <div className="flex items-center space-x-2">
-              <Globe className="w-8 h-8 text-primary" />
-              <span className="text-xl font-bold text-text-primary">LinguaLink</span>
-              <span className="text-sm text-text-secondary bg-accent/10 px-2 py-1 rounded-sm">
-                Offline
-              </span>
-            </div>
+            <h1 className="text-xl font-bold text-primary">LinguaLink</h1>
             
-            <div className="hidden md:flex space-x-1">
-              {navItems.map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  onClick={() => onViewChange(id)}
-                  className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    currentView === id
-                      ? 'bg-primary/10 text-primary'
-                      : 'text-text-secondary hover:text-text-primary hover:bg-gray-100'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{label}</span>
-                </button>
-              ))}
+            <div className="hidden sm:flex space-x-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                      activeTab === item.id
+                        ? 'bg-primary text-white'
+                        : 'text-text-secondary hover:text-text-primary hover:bg-gray-100'
+                    }`}
+                  >
+                    <Icon size={16} />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="flex items-center space-x-4">
+          <div className="hidden sm:block">
             <ConnectButton />
           </div>
         </div>
 
         {/* Mobile Navigation */}
-        <div className="md:hidden border-t border-gray-200">
-          <div className="flex justify-around py-2">
-            {navItems.map(({ id, label, icon: Icon }) => (
+        <div className="sm:hidden flex justify-around py-2 border-t">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
               <button
-                key={id}
-                onClick={() => onViewChange(id)}
-                className={`flex flex-col items-center space-y-1 px-3 py-2 text-xs font-medium transition-colors ${
-                  currentView === id
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`flex flex-col items-center space-y-1 px-3 py-2 rounded-md text-xs font-medium transition-colors ${
+                  activeTab === item.id
                     ? 'text-primary'
-                    : 'text-text-secondary hover:text-text-primary'
+                    : 'text-text-secondary'
                 }`}
               >
-                <Icon className="w-5 h-5" />
-                <span>{label}</span>
+                <Icon size={20} />
+                <span>{item.label}</span>
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
     </nav>
